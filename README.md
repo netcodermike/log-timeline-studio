@@ -12,7 +12,7 @@ First-release learning implementation, with explicit scope below. This is one in
 
 - JSON/plain-text rows
 - Timestamp ordering
-- Severity and text filters
+- Severity, text, and dated/undated filters
 - 100,000-line bounded import
 
 ## Requirements
@@ -31,11 +31,11 @@ Commands run from the repository root. Lines marked for a particular operating s
 
 ## Example workflow
 
-Enter a log file path, Load log, filter ERROR, and search a known message. Mix dated and undated rows and inspect their ordering.
+Enter a log file path, choose **Load log**, and filter a known message or severity. Choose **Undated only** to inspect rows that lack a complete, valid date. Text rows can begin with an indented ISO timestamp or a date and clock separated by a space. For example, `2026-12-11 03:40:01 +02:00 WARN late` sorts by its actual instant.
 
 ## Architecture, configuration, and data
 
-Program.cs parses each row into line/time/level/message. JSON recognizes timestamp, level, message; malformed JSON falls back to text. Plain text takes the first token as a candidate timestamp and detects common level words. WPF displays a read-only DataGrid ordered by timestamp with undated rows last. Files are capped at 10 MiB and 100,000 lines. Self-tests cover JSON, plain text, ordering, and missing timestamps.
+Program.cs parses each row into line/time/level/message. JSON recognizes timestamp, level, message; malformed JSON falls back to text. Plain text looks for a leading calendar date or ISO-style date and time. Times without an offset use UTC, while clock-only values remain undated. The read-only grid sorts by instant, with input line as a tie-break and undated rows last. Files are capped at 10 MiB and 100,000 lines.
 
 ## Verification
 
